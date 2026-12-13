@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" preserveAspectRatio="none">
+<defs>
+<filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 .7 -.05"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="b"><feGaussianBlur stdDeviation="1.4"/></filter>
+</defs>
+<rect width="64" height="64" fill="#a8502a"/>
+<ellipse cx="32" cy="34" rx="30" ry="28" fill="#8a3d1c"/><ellipse cx="32" cy="33" rx="22" ry="20" fill="#b5602f"/><ellipse cx="32" cy="32" rx="13" ry="11" fill="#7a3216"/><ellipse cx="32" cy="31" rx="9" ry="7" fill="#4a1a09"/><ellipse cx="32" cy="31" rx="5" ry="3.6" fill="#ff7a3d" opacity=".55" filter="url(#b)"/><path d="M10 20 Q20 10 32 9" stroke="#ffd0a8" stroke-width="2.4" fill="none" opacity=".7"/><g stroke="#6e2c13" stroke-width="1.6" opacity=".7"><path d="M32 52 L32 62"/><path d="M14 46 L6 54"/><path d="M50 46 L58 54"/></g>
+<rect width="64" height="64" filter="url(#n)" opacity=".45"/>
+</svg>

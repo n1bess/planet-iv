@@ -1,0 +1,70 @@
+{
+    "name": "nikbes/planet-iv",
+    "description": "Planet IV – ein Strategie-Browserspiel um die Herrschaft über den Mars.",
+    "type": "project",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "php": ">=8.3",
+        "ext-gd": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*"
+    },
+    "require-dev": {
+        "cyclonedx/cyclonedx-php-composer": "^7.0",
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.4"
+    },
+    "suggest": {
+        "ext-pdo_mysql": "Für den Produktivbetrieb mit MySQL/MariaDB",
+        "ext-pdo_sqlite": "Für Entwicklung und Tests mit SQLite"
+    },
+    "autoload": {
+        "psr-4": {
+            "MarsBattle\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MarsBattle\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix",
+        "check": [
+            "@cs",
+            "@analyse",
+            "@test"
+        ],
+        "sbom": [
+            "@composer CycloneDX:make-sbom --output-format=JSON --spec-version=1.6 --output-reproducible --validate --output-file=sbom/planet-iv.cdx.json",
+            "@php tools/sbom/finalize.php sbom/planet-iv.cdx.json"
+        ],
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "php -S localhost:8080 -t public public/index.php"
+        ]
+    },
+    "scripts-descriptions": {
+        "sbom": "Erzeugt die Software-Stückliste sbom/planet-iv.cdx.json (CycloneDX 1.6)"
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.3.0"
+        },
+        "allow-plugins": {
+            "cyclonedx/cyclonedx-php-composer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

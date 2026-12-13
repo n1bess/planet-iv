@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, mbstring, pdo_sqlite, pdo_mysql
+          coverage: none
+
+      - name: Composer-Abhängigkeiten
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Code-Style
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: Statische Analyse
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Tests
+        run: vendor/bin/phpunit

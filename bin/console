@@ -1,0 +1,144 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use MarsBattle\Bootstrap;
+use MarsBattle\Core\Maintenance;
+use MarsBattle\Core\Migrator;
+use MarsBattle\Game\GameException;
+use MarsBattle\Http\ArraySession;
+
+/*
+ * Kommandozeilen-Werkzeug für Planet IV.
+ *
+ *   php bin/console migrate                     Datenbankschema anlegen/aktualisieren
+ *   php bin/console tick                        Fällige Ereignisse verarbeiten (Cronjob, z. B. minütlich)
+ *   php bin/console create-admin NAME EMAIL     Administrator anlegen (Passwort wird abgefragt)
+ *   php bin/console maintenance on [--bis=ZEIT] [--text=TEXT]   Wartungsmodus einschalten, gibt den Zugangslink aus
+ *   php bin/console maintenance announce --ab=ZEIT [--text=TEXT] Wartung im Spiel ankündigen
+ *   php bin/console maintenance off|status      Wartungsmodus beenden bzw. Zustand anzeigen
+ *
+ * ZEIT: z. B. "22:30", "2026-12-01 22:00" oder "+30 minutes".
+ */
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$config = Bootstrap::config();
+$command = $argv[1] ?? 'help';
+
+/** Liest eine Option der Form --name=wert. */
+$option = static function (string $name) use ($argv): string {
+    foreach (array_slice($argv, 2) as $arg) {
+        if (str_starts_with($arg, '--' . $name . '=')) {
+            return substr($arg, strlen($name) + 3);
+        }
+    }
+
+    return '';
+};
+/** Zeitangabe für die Wartung; eine reine Uhrzeit in der Vergangenheit meint den nächsten Tag. */
+$time = static function (string $value): ?int {
+    if ($value === '') {
+        return null;
+    }
+    $timestamp = strtotime($value);
+    if ($timestamp === false) {
+        fwrite(STDERR, "Unbekannte Zeitangabe: {$value}\n");
+        exit(1);
+    }
+    if (preg_match('/^\d{1,2}:\d{2}$/', $value) === 1 && $timestamp < time()) {
+        $timestamp += 86400;
+    }
+
+    return $timestamp;
+};
+
+// Wartungsmodus: ohne Datenbank, damit er auch während Migrationen funktioniert.
+$maintenance = Maintenance::fromConfig($config);
+if ($command === 'maintenance') {
+    switch ($argv[2] ?? 'status') {
+        case 'on':
+            $until = $time($option('bis'));
+            $token = $maintenance->enable(time(), $until, $option('text'));
+            echo 'Wartungsmodus ist AN.' . ($until !== null ? ' Voraussichtliches Ende: ' . date('d.m.Y H:i', $until) : '') . "\n";
+            echo "Zugangslink (öffnet das Spiel für dich trotz Wartung, nicht weitergeben):\n";
+            echo rtrim($config->get('APP_URL', ''), '/') . '/maintenance/access/' . $token . "\n";
+            break;
+        case 'announce':
+            $start = $time($option('ab'));
+            if ($start === null) {
+                fwrite(STDERR, "Aufruf: php bin/console maintenance announce --ab=ZEIT [--text=TEXT]\n");
+                exit(1);
+            }
+            $maintenance->announce($start, $option('text'));
+            echo 'Wartung angekündigt für ' . date('d.m.Y H:i', $start) . ". Das Spiel läuft bis dahin normal weiter.\n";
+            break;
+        case 'off':
+            $maintenance->disable();
+            echo "Wartungsmodus ist AUS.\n";
+            break;
+        default:
+            $state = $maintenance->state();
+            echo match (true) {
+                $state['active'] => 'Wartungsmodus ist AN seit ' . date('d.m.Y H:i', (int) $state['since'])
+                    . ($state['until'] !== null ? ', voraussichtlich bis ' . date('d.m.Y H:i', $state['until']) : ''),
+                $state['announced_at'] !== null => 'Wartung angekündigt für ' . date('d.m.Y H:i', $state['announced_at']),
+                default => 'Wartungsmodus ist AUS',
+            } . ($state['message'] !== '' ? ' – ' . $state['message'] : '') . "\n";
+    }
+    exit(0);
+}
+if ($command === 'tick' && $maintenance->isActive()) {
+    // Während der Wartung keine Kämpfe und Aufträge verarbeiten; nach dem Ende wird alles nachgeholt.
+    echo "Wartungsmodus aktiv – tick übersprungen.\n";
+    exit(0);
+}
+
+$app = Bootstrap::app($config, new ArraySession());
+
+switch ($command) {
+    case 'migrate':
+        $applied = (new Migrator($app->db, dirname(__DIR__) . '/database/migrations'))->migrate();
+        echo $applied === [] ? "Datenbank ist aktuell.\n" : 'Eingespielt: ' . implode(', ', $applied) . "\n";
+        break;
+
+    case 'tick':
+        $now = $app->clock->now();
+        $events = $app->engine()->catchUp($now, 5000);
+        $cleanup = $app->engine()->maintenance($now);
+        // Messpunkt für die Serverlast in der Adminkonsole (CPU-Auslastung ergibt sich aus der Differenz).
+        $app->serverStatus()->recordSample($now);
+        printf(
+            "%d Ereignisse verarbeitet, %d Verträge abgelaufen, %d Accounts gelöscht.\n",
+            $events,
+            $cleanup['contracts'],
+            $cleanup['accounts'],
+        );
+        break;
+
+    case 'create-admin':
+        $name = $argv[2] ?? '';
+        $email = $argv[3] ?? '';
+        if ($name === '' || $email === '') {
+            fwrite(STDERR, "Aufruf: php bin/console create-admin NAME EMAIL\n");
+            exit(1);
+        }
+        echo 'Passwort: ';
+        // Byte-Order-Mark entfernen (z. B. bei Eingabe per PowerShell-Pipe).
+        $password = trim(str_replace("\u{FEFF}", '', (string) fgets(STDIN)));
+        try {
+            $userId = $app->auth()->register($name, $email, $password, $password, true);
+            // Konto direkt freischalten, ohne auf die E-Mail zu warten.
+            $app->auth()->activateUser($userId);
+        } catch (GameException $exception) {
+            fwrite(STDERR, "\nFehler: " . $exception->getMessage() . "\n");
+            exit(1);
+        }
+        $app->db->execute('UPDATE users SET role = 3 WHERE id = ?', [$userId]);
+        echo "\nAdministrator {$name} wurde angelegt.\n";
+        break;
+
+    default:
+        echo "Befehle: migrate | tick | create-admin NAME EMAIL | maintenance on|off|announce|status\n";
+}

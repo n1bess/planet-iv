@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.jpg binary
+*.ico binary
+
+# Erzeugte Dateien: auf GitHub eingeklappt und nicht in der Sprachstatistik
+sbom/*.cdx.json linguist-generated=true

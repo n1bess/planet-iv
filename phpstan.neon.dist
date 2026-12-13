@@ -1,0 +1,13 @@
+includes:
+  - vendor/phpstan/phpstan-strict-rules/rules.neon
+
+parameters:
+  level: 8
+  paths:
+    - src
+    - config
+    - public/index.php
+    - bin/console
+    - tests
+  tmpDir: .phpstan.cache
+  treatPhpDocTypesAsCertain: false

@@ -1,0 +1,4 @@
+# Öffentliche Seiten dürfen erfasst werden; der Spielbereich liegt hinter dem Login.
+User-agent: *
+Disallow: /game/
+Disallow: /language/

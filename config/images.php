@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Dateinamen der Spielgrafiken (englisch) zu den internen Schlüsseln aus config/game.php.
+ *
+ * Die Schlüssel bleiben deutsch, weil sie in der Datenbank und in URLs stehen; die Bilder unter public/image/
+ * heißen englisch. Catalog und die Generatoren in tools/icons lesen diese Zuordnung. Wetter-Symbole stehen direkt
+ * in config/game.php (Feld icon).
+ */
+return [
+    'buildings' => [
+        'zentrale' => 'colony-hub',
+        'schmelze' => 'regolith-smelter',
+        'eisbohrer' => 'ice-drill',
+        'reaktor' => 'fission-reactor',
+        'solarpark' => 'solar-park',
+        'uranschacht' => 'uranium-shaft',
+        'kaverne' => 'storage-cavern',
+        'habitatring' => 'habitat-ring',
+        'garnison' => 'garrison',
+        'roverwerk' => 'rover-works',
+        'raumhafen' => 'spaceport',
+        'waffenwerk' => 'weapons-works',
+        'relais' => 'orbital-relay',
+        'wetterstation' => 'weather-station',
+        'forschungskuppel' => 'research-dome',
+        'datenkern' => 'data-core',
+        // Symbole ohne Gebäude
+        'abriss' => 'demolish',
+        'abriss_do' => 'demolish-confirm',
+        'bauplatz' => 'building-slot',
+        'baustelle' => 'construction-site',
+        'upgrade' => 'upgrade',
+    ],
+    'units' => [
+        'kolonialmiliz' => 'colonial-militia',
+        'exomarine' => 'exo-marine',
+        'tunnelspaeher' => 'tunnel-scout',
+        'enterkommando' => 'boarding-commando',
+        'regolithcrawler' => 'regolith-crawler',
+        'solarrover' => 'solar-rover',
+        'staublaeufer' => 'dust-runner',
+        'olympuslaeufer' => 'olympus-walker',
+        'railguncrawler' => 'railgun-crawler',
+        'rotordrohne' => 'rotor-drone',
+        'duennluftgleiter' => 'thin-air-glider',
+        'skyhopper' => 'sky-hopper',
+        'regolithmine' => 'regolith-mine',
+        'empmine' => 'emp-mine',
+        'laserturm' => 'laser-turret',
+        'abfangbatterie' => 'interceptor-battery',
+        'phobosrakete' => 'phobos-missile',
+        'deimoslanze' => 'deimos-lance',
+    ],
+    'research' => [
+        'grundlagenforschung' => 'basic-research',
+        'areologie' => 'areology',
+        'navigation' => 'satellite-navigation',
+        'cyberkrieg' => 'cyber-warfare',
+        'repulsorantrieb' => 'repulsor-drive',
+        'fusionstechnik' => 'fusion-technology',
+        'sabatier' => 'sabatier-process',
+        'waffentechnik' => 'weapons-technology',
+        'verbundpanzerung' => 'composite-armour',
+    ],
+    'resources' => [
+        'geld' => 'credits',
+        'stahl' => 'steel',
+        'wasser' => 'water',
+        'uran' => 'uranium',
+        'energie' => 'energy',
+        'zeit' => 'time',
+    ],
+    'terrain' => [
+        'ebene' => 'plains',
+        'duenen' => 'dunes',
+        'krater' => 'crater',
+        'gebirge' => 'mountains',
+        'vulkan' => 'volcano',
+        'canyon' => 'canyon',
+        'polar' => 'polar',
+    ],
+    'achievements' => [
+        'pionier' => 'pioneer',
+        'kolonist' => 'colonist',
+        'expansion' => 'expansion',
+        'imperium' => 'empire',
+        'grossmacht' => 'superpower',
+        'baumeister' => 'builder',
+        'architekt' => 'architect',
+        'forscher' => 'researcher',
+        'wissenschaftler' => 'scientist',
+        'armee' => 'army',
+        'heerfuehrer' => 'warlord',
+        'erster_sieg' => 'first-victory',
+        'eroberer' => 'conqueror',
+        'pluenderer' => 'plunderer',
+        'teekenner' => 'tea-connoisseur',
+        'haendler' => 'trader',
+        'diplomat' => 'diplomat',
+        'magnat' => 'tycoon',
+    ],
+];

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" preserveAspectRatio="none">
+<defs>
+<filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 .7 -.05"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="b"><feGaussianBlur stdDeviation="1.4"/></filter>
+</defs>
+<rect width="64" height="64" fill="#c9733c"/>
+<g fill="none" stroke-linecap="round"><path d="M-4 14 Q16 6 34 14 T70 12" stroke="#f0b07a" stroke-width="3"/><path d="M-4 17 Q16 9 34 17 T70 15" stroke="#8a3d1c" stroke-width="2" opacity=".6"/><path d="M-4 34 Q18 26 36 34 T70 32" stroke="#f0b07a" stroke-width="3"/><path d="M-4 37 Q18 29 36 37 T70 35" stroke="#8a3d1c" stroke-width="2" opacity=".6"/><path d="M-4 54 Q16 46 34 54 T70 52" stroke="#f0b07a" stroke-width="3"/><path d="M-4 57 Q16 49 34 57 T70 55" stroke="#8a3d1c" stroke-width="2" opacity=".6"/></g>
+<rect width="64" height="64" filter="url(#n)" opacity=".45"/>
+</svg>

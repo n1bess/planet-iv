@@ -1,0 +1,32 @@
+# Abhängigkeiten
+/vendor/
+
+# Lokale Konfiguration und Geheimnisse
+/.env
+.env.local
+
+# Laufzeitdaten
+/storage/*
+!/storage/.gitkeep
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Lokale Werkzeug-Einstellungen
+/.claude/
+
+# Werkzeug-Caches
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/.phpstan.cache/
+
+# Editor-Backups und Betriebssystem
+*~
+*.swp
+Thumbs.db
+.DS_Store
+
+# Datenbank-Dumps nie versionieren – nur die Migrationen
+*.sql
+*.sql.xz
+*.sql.gz
+!/database/migrations/*.sql
