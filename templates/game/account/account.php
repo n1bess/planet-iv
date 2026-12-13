@@ -13,7 +13,7 @@
     <table class="form">
         <tr><td><?= e(t('Permanente E-Mail-Adresse')) ?></td><td><input type="email" name="email" value="<?= e($user['email']) ?>" required autocomplete="email"></td></tr>
     </table>
-    <p class="small muted"><?= e(t('Die Mailadresse wird zur Passwortwiederherstellung und (selten) zur Zusendung spielrelevanter Informationen genutzt. Bei einer Änderung informieren wir die bisherige Adresse.')) ?></p>
+    <p class="small muted"><?= e(t('Die Mailadresse wird zur Passwortwiederherstellung und (selten) zur Zusendung spielrelevanter Informationen genutzt. Bei einer Änderung informieren wir die bisherige Adresse.')) ?> <?= e(t('Zum Ändern gib unten dein aktuelles Passwort ein.')) ?></p>
 
     <h2 class="section"><?= e(t('Passwort')) ?></h2>
     <table class="form">

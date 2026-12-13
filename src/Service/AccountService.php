@@ -34,12 +34,17 @@ final class AccountService
         return $this->db->fetch('SELECT * FROM users WHERE id = ?', [$userId]) ?? throw new GameException('Unbekannter Spieler.');
     }
 
-    public function changeEmail(int $userId, string $email): bool
+    public function changeEmail(int $userId, string $email, string $password): bool
     {
         $email = mb_strtolower(trim($email));
         $user = $this->user($userId);
         if ($email === (string) $user['email']) {
             return false;
+        }
+        // Sonst könnte jeder mit Zugriff auf eine offene Sitzung die Adresse ändern und per
+        // „Passwort vergessen“ das Konto dauerhaft übernehmen.
+        if (!$this->auth->checkPassword($userId, $password)) {
+            throw new GameException('Bitte gib zum Ändern der E-Mail-Adresse dein aktuelles Passwort ein.');
         }
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($email) > 190) {
             throw new GameException('Die E-Mail-Adresse ist ungültig.');

@@ -1664,4 +1664,8 @@ return [
     // ---------------------------------------------------------------- Layout: Rohstoffleiste, Navigation, Lager
     'Noch gesperrt' => 'Not yet unlocked',
     'Die Anbieterangaben fehlen: IMPRINT_NAME, IMPRINT_STREET und IMPRINT_CITY in der .env eintragen.' => 'Provider details are missing: set IMPRINT_NAME, IMPRINT_STREET and IMPRINT_CITY in .env.',
+    // ---------------------------------------------------------------- Sicherheit: E-Mail-Wechsel, Sitzungen
+    'Zum Ändern gib unten dein aktuelles Passwort ein.' => 'To change it, enter your current password below.',
+    'Bitte gib zum Ändern der E-Mail-Adresse dein aktuelles Passwort ein.' => 'Please enter your current password to change your e-mail address.',
+    'Dein Passwort wurde geändert. Bitte melde dich neu an.' => 'Your password has been changed. Please log in again.',
 ];

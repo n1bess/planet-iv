@@ -18,10 +18,22 @@ final class Response
         return new self($body, $status, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
+    /**
+     * Pfad innerhalb dieser Anwendung? Browser lesen „/\host“ und „/<Tab>/host“ wie „//host“ (fremde Seite),
+     * deshalb sind Backslash, Leer- und Steuerzeichen ebenso verboten wie „//“ am Anfang.
+     */
+    public static function isLocalPath(string $path): bool
+    {
+        return str_starts_with($path, '/')
+            && !str_starts_with($path, '//')
+            && !str_contains($path, '\\')
+            && preg_match('/[\x00-\x20\x7F]/', $path) !== 1;
+    }
+
     public static function redirect(string $location, int $status = 303): self
     {
         // Nur relative, interne Weiterleitungen zulassen (kein Open Redirect).
-        if (!str_starts_with($location, '/') || str_starts_with($location, '//')) {
+        if (!self::isLocalPath($location)) {
             $location = '/';
         }
 

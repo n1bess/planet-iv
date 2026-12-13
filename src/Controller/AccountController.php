@@ -34,12 +34,16 @@ final class AccountController extends Controller
         $account = $this->app->account();
         $messages = ['Deine Einstellungen wurden gespeichert.'];
 
-        if ($request->raw('new_password') !== '') {
-            $this->app->auth()->changePassword($userId, $request->raw('current_password'), $request->raw('new_password'), $request->raw('new_password_repeat'));
-            $messages[] = 'Das Passwort wurde geändert.';
-        }
-        if ($account->changeEmail($userId, $request->input('email'))) {
+        // Erst die E-Mail-Adresse: Sie wird mit dem bisherigen Passwort bestätigt.
+        if ($account->changeEmail($userId, $request->input('email'), $request->raw('current_password'))) {
             $messages[] = 'Die E-Mail-Adresse wurde geändert.';
+        }
+        if ($request->raw('new_password') !== '') {
+            $epoch = $this->app->auth()->changePassword($userId, $request->raw('current_password'), $request->raw('new_password'), $request->raw('new_password_repeat'));
+            // Diese Sitzung bleibt angemeldet (mit neuer ID), alle anderen enden.
+            $this->app->session->regenerate();
+            $this->app->session->set('session_epoch', $epoch);
+            $messages[] = 'Das Passwort wurde geändert.';
         }
         $account->updateSettings($userId, $request->bool('show_tips'), $request->input('sector_view'), $request->inputInt('home_sector'));
 

@@ -26,6 +26,7 @@ final class AuthService
     private const int MAX_ATTEMPTS = 5;
     private const int ATTEMPT_WINDOW = 900;
     private const int RESET_LIFETIME = 3600;
+    private const int RESET_INTERVAL = 600;
 
     public function __construct(
         private readonly Database $db,
@@ -230,13 +231,24 @@ final class AuthService
         return $user !== null && $this->verifyPassword($user, $password);
     }
 
-    public function changePassword(int $userId, string $current, string $new, string $repeat): void
+    /** @return int neue Sitzungs-Generation – die eigene Sitzung übernimmt sie, alle anderen enden */
+    public function changePassword(int $userId, string $current, string $new, string $repeat): int
     {
         if (!$this->checkPassword($userId, $current)) {
             throw new GameException('Das aktuelle Passwort ist falsch.');
         }
         $this->validateNewPassword($new, $repeat);
         $this->updatePasswordHash($userId, $new);
+
+        return $this->endOtherSessions($userId);
+    }
+
+    /** Erhöht die Sitzungs-Generation; Sitzungen mit älterer Generation werden beim nächsten Aufruf abgemeldet. */
+    private function endOtherSessions(int $userId): int
+    {
+        $this->db->execute('UPDATE users SET session_epoch = session_epoch + 1 WHERE id = ?', [$userId]);
+
+        return $this->db->fetchInt('SELECT session_epoch FROM users WHERE id = ?', [$userId]);
     }
 
     /**
@@ -245,8 +257,13 @@ final class AuthService
      */
     public function requestPasswordReset(string $email): void
     {
-        $user = $this->db->fetch('SELECT id, name, email, language FROM users WHERE email = ? AND activated_at IS NOT NULL', [mb_strtolower(trim($email))]);
+        $user = $this->db->fetch('SELECT id, name, email, language, reset_expires_at FROM users WHERE email = ? AND activated_at IS NOT NULL', [mb_strtolower(trim($email))]);
         if ($user === null) {
+            return;
+        }
+        // Höchstens ein Link alle RESET_INTERVAL Sekunden – sonst ließe sich jedes Postfach mit Mails fluten.
+        $issuedAt = (int) ($user['reset_expires_at'] ?? 0) - self::RESET_LIFETIME;
+        if ($issuedAt > $this->clock->now() - self::RESET_INTERVAL) {
             return;
         }
         $token = bin2hex(random_bytes(32));
@@ -293,5 +310,6 @@ final class AuthService
         $this->validateNewPassword($password, $repeat);
         $this->updatePasswordHash($userId, $password);
         $this->db->execute('UPDATE users SET reset_token_hash = NULL, reset_expires_at = NULL WHERE id = ?', [$userId]);
+        $this->endOtherSessions($userId);
     }
 }

@@ -60,6 +60,7 @@ final class PublicController extends Controller
         $session = $this->app->session;
         $session->regenerate();
         $session->set('user_id', (int) $user['id']);
+        $session->set('session_epoch', (int) $user['session_epoch']);
         $session->set('last_seen', $this->app->clock->now());
         $session->remove('sector_id');
         // Hat der Besucher vor der Anmeldung selbst eine Sprache gewählt, gilt sie und wird im Konto
@@ -90,7 +91,7 @@ final class PublicController extends Controller
         }
         $back = $request->query('zurueck', '/');
 
-        return Response::redirect(str_starts_with($back, '/') && !str_starts_with($back, '//') ? $back : '/');
+        return Response::redirect(Response::isLocalPath($back) ? $back : '/');
     }
 
     public function logout(Request $request, Context $context): Response

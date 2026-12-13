@@ -72,7 +72,9 @@ final class MarketService
         if (!in_array($resource, self::RESOURCES, true)) {
             throw new GameException('Diese Ware kann nicht gehandelt werden.');
         }
-        if ($quantity < 1 || $price <= 0 || $price > 1000000) {
+        // Gespeichert wird auf zwei Stellen gerundet – ein Preis unter 0,01 wäre ein Angebot zum Nulltarif.
+        $price = round($price, 2);
+        if ($quantity < 1 || !is_finite($price) || $price < 0.01 || $price > 1000000) {
             throw new GameException('Bitte gib eine gültige Menge und einen Preis an.');
         }
         if ($this->spaceport($spaceportId) === null) {

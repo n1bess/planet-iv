@@ -30,6 +30,11 @@ final class RenderedImagesTest extends TestCase
         }
 
         $checked += $this->assertImagesExist($pages);
+        // Meldungen tragen ein Symbol (Erfolg/Fehler)
+        foreach (['success', 'error'] as $type) {
+            $this->session->flash($type, 'Hinweis');
+            $checked += $this->assertImagesExist(['/game']);
+        }
         self::assertGreaterThan(100, $checked);
     }
 

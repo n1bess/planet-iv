@@ -52,7 +52,7 @@ final class MaintenanceGate
             $this->session->set('locale', $m[1]);
             $back = $request->query('zurueck', '/');
 
-            return Response::redirect(str_starts_with($back, '/') && !str_starts_with($back, '//') ? $back : '/')->withSecurityHeaders();
+            return Response::redirect(Response::isLocalPath($back) ? $back : '/')->withSecurityHeaders();
         }
 
         $state = $this->maintenance->state();

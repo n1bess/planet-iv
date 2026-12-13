@@ -217,7 +217,7 @@ $resources = [
         <?= $view->partial('partials/maintenance_notice', ['notice' => $maintenanceNotice ?? null]) ?>
         <?php foreach ($flashes as $flash): ?>
             <div class="flash flash-<?= e($flash['type']) ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
-                <img src="/image/ui/<?= $flash['type'] === 'error' ? 'nein' : 'ja' ?>.svg" alt=""> <?= e($flash['message']) ?>
+                <img src="/image/ui/<?= $flash['type'] === 'error' ? 'no' : 'yes' ?>.svg" alt=""> <?= e($flash['message']) ?>
             </div>
         <?php endforeach; ?>
         <?= $content ?>

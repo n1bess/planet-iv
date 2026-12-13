@@ -152,6 +152,13 @@ final class Kernel
 
             return Response::redirect('/');
         }
+        if ($session->getInt('session_epoch') !== (int) $user['session_epoch']) {
+            // Passwort wurde inzwischen geändert (anderswo oder per Link): Diese Sitzung gilt nicht mehr.
+            $session->destroy();
+            $session->flash('error', t('Dein Passwort wurde geändert. Bitte melde dich neu an.'));
+
+            return Response::redirect('/');
+        }
         $context->user = $user;
 
         if ((int) $user['vacation_mode'] === 1 && !in_array($request->path, self::VACATION_ALLOWED, true)) {
@@ -219,7 +226,7 @@ final class Kernel
     private function safeBackUrl(Request $request): string
     {
         $back = $request->input('_back');
-        if ($back !== '' && str_starts_with($back, '/') && !str_starts_with($back, '//')) {
+        if (Response::isLocalPath($back)) {
             return $back;
         }
 
